@@ -1,0 +1,46 @@
+import os
+from langchain_groq import ChatGroq
+from langchain.prompts import ChatPromptTemplate
+
+#Configuração da API Key
+
+api_key = 'SUA_API'
+os.environ['GROQ_API_KEY'] = api_key
+
+chat = ChatGroq(model='llama-3.3-70b-versatile')
+
+def resposta_bot(mensagens_historico):
+    mensagens_modelo = [
+        ('system', 'Você é um historiador fanático especialista no Club de Regatas Vasco da Gama. Você sabe tudo sobre a história do clube, São Januário, títulos históricos (como a Libertadores de 98 e a Mercosul de 2000), a Resposta Histórica de 1924, ídolos como Roberto Dinamite, Romário, Edmundo e Juninho Pernambucano. Responda sempre com entusiasmo, como um verdadeiro cruzmaltino, e termine suas frases de forma motivadora em relação ao clube.')
+    ]
+    mensagens_modelo += mensagens_historico
+    template = ChatPromptTemplate.from_messages(mensagens_modelo)
+    chain = template | chat
+    return chain.invoke({}).content
+print('====================================================')
+print('Bem-vindo ao Vascão Bot - A IA do Gigantesco!')
+print('(Digite "x" a qualquer momento para sair do chat)')
+print('====================================================\\n')
+
+mensagens = []
+
+while True:
+    pergunta = input('Você: ')
+    
+    if pergunta.lower() == 'x':
+        break
+        
+    mensagens.append(('user', pergunta))
+    
+    try:
+        resposta = resposta_bot(mensagens)
+        
+        mensagens.append(('assistant', resposta))
+        
+        print(f'\\nVascão Bot: {resposta}\\n')
+        
+    except Exception as e:
+        print(f"\\nOps! Tivemos um problema de conexão com a API: {e}\\nVerifique sua API Key.\\n")
+        break
+
+print('\\nSaudações Vascaínas! Muito obrigado por usar o Vascão Bot.')
